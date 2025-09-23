@@ -13,15 +13,34 @@ def build_query_xml(api_key: str, county: str = "01") -> str:
   <LOGIN authenticationkey="{api_key}"/>
   <QUERY objecttype="TrafficFlow" schemaversion="1.4">
     <FILTER>
-      <IN name="County" value="{county}"/>
+      <!-- Stockholm = 1 (ibland "01"), men TrafficFlow visar ofta CountyNo som heltal -->
+      <IN name="CountyNo" value="1"/>
+      <!-- (valfritt) färre rader: senast modifierade sista 15 min -->
+      <!-- <GT name="ModifiedTime" value="$dateadd(-00:15:00)"/> -->
     </FILTER>
-    <INCLUDE>Id</INCLUDE>
+
+    <!-- Identifiering & tid -->
+    <INCLUDE>SiteId</INCLUDE>
     <INCLUDE>MeasurementTime</INCLUDE>
-    <INCLUDE>Speed</INCLUDE>
-    <INCLUDE>AverageVehiclesPerHour</INCLUDE>
+    <INCLUDE>ModifiedTime</INCLUDE>
+    <INCLUDE>MeasurementOrCalculationPeriod</INCLUDE>
+
+    <!-- Mätvärden -->
+    <INCLUDE>VehicleFlowRate</INCLUDE>
+    <INCLUDE>AverageVehicleSpeed</INCLUDE>
+    <INCLUDE>VehicleType</INCLUDE>
+
+    <!-- Position -->
     <INCLUDE>Geometry.WGS84</INCLUDE>
-    <INCLUDE>RoadName</INCLUDE>
-    <INCLUDE>Direction</INCLUDE>
+    <INCLUDE>RegionId</INCLUDE>
+    <INCLUDE>CountyNo</INCLUDE>
+
+    <!-- Fahrbahn / körfält m.m. -->
+    <INCLUDE>SpecificLane</INCLUDE>
+    <INCLUDE>MeasurementSide</INCLUDE>
+
+    <!-- Kvalitet/flaggar -->
+    <INCLUDE>Deleted</INCLUDE>
   </QUERY>
 </REQUEST>
 """.strip()

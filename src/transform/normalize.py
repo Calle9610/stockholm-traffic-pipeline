@@ -23,25 +23,31 @@ def normalize(records: List[Dict]) -> List[Dict]:
         except Exception:
             continue
 
+        site_id = r.get("SiteId")
+        lane = r.get("SpecificLane") or "all"
+
         row = {
-            "measurement_id": r.get("Id"),
+            "measurement_id": f"{site_id}:{lane}" if site_id else None,
             "ts_utc": ts_utc,
-            "speed_kmh": _safe_float(r.get("Speed")),
-            "flow_veh_h": _safe_int(r.get("AverageVehiclesPerHour")),
-            "occupancy_pct": _safe_float(r.get("Occupancy")),  # kan saknas
+            "speed_kmh": _safe_float(r.get("AverageVehicleSpeed")),
+            "flow_veh_h": _safe_int(r.get("VehicleFlowRate")),
             "lon": lon,
             "lat": lat,
-            "road_name": r.get("RoadName"),
-            "direction": r.get("Direction"),
+            "road_name": None,  # kan fyllas via annan källa senare
+            "direction": r.get("MeasurementSide"),
             "raw": r,
         }
 
-        # Enkla kvalitetsregler
-        if not row["measurement_id"] or row["ts_utc"] is None:
+        # Kvalitetsregler
+        if not row["measurement_id"]:
             continue
         if row["speed_kmh"] is not None and (row["speed_kmh"] < 0 or row["speed_kmh"] > 200):
             continue
         if row["flow_veh_h"] is not None and row["flow_veh_h"] < 0:
+            continue
+        if r.get("Deleted") is True:
+            continue
+        if r.get("DataQuality") and str(r["DataQuality"]).lower() == "bad":
             continue
 
         out.append(row)
